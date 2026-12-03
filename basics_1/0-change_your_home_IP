@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Map localhost and facebook.com to the addresses required by the exercise.
+set -e
+
+hosts=$(mktemp)
+trap 'rm -f "$hosts"' EXIT
+
+awk '
+  /^[[:space:]]*#/ || NF == 0 { print; next }
+  {
+    address = $1
+    aliases = ""
+    for (i = 2; i <= NF && $i !~ /^#/; i++) {
+      if ($i != "localhost" && $i != "facebook.com") {
+        aliases = aliases " " $i
+      }
+    }
+    if (aliases != "") print address aliases
+  }
+' /etc/hosts > "$hosts"
+printf '%s\n' '127.0.0.2 localhost' '8.8.8.8 facebook.com' >> "$hosts"
+cat "$hosts" > /etc/hosts

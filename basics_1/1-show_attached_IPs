@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Display the IPv4 addresses on all active interfaces.
+ip -o -4 address show up | awk '{print $4}' | cut -d/ -f1
