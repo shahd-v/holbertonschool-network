@@ -1,3 +1,7 @@
 #!/usr/bin/env bash
 # Display the IPv4 addresses on all active interfaces.
-ip -o -4 address show up | awk '{print $4}' | cut -d/ -f1
+if command -v ifconfig >/dev/null 2>&1; then
+    ifconfig | awk '$1 == "inet" { sub(/^addr:/, "", $2); print $2 }'
+else
+    ip -o -4 address show up | awk '{print $4}' | cut -d/ -f1
+fi
